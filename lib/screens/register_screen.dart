@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:support_client/providers/auth_provider.dart';
 import '../core/app_theme.dart';
 import '../core/validators.dart';
 import '../models/user_role.dart';
@@ -41,19 +43,32 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _submit() async {
-    final formOk = _formKey.currentState!.validate();
-    setState(() => _termsError = !_accepted);
-    if (!formOk || !_accepted) return;
-
-    setState(() => _loading = true);
-    // TODO: appel API (register) avec _nameCtrl, _emailCtrl, _passCtrl, _role
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    setState(() => _loading = false);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Compte créé (simulation)')),
+    if (!_formKey.currentState!.validate()) return;
+    if (!_accepted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Veuillez accepter les conditions d'utilisation")),
+      );
+      return;
+    }
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.register(
+      name: _nameCtrl.text.trim(),
+      email: _emailCtrl.text.trim(),
+      password: _passCtrl.text,
+      role: _role,
     );
+    if (!mounted) return;
+    if (!ok) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.error ?? 'Inscription impossible')),
+      );
+    } else if (_role == UserRole.support) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Compte créé. Votre accès Support doit être validé par un administrateur.'),
+        ),
+      );
+    }
   }
 
   void _goToLogin() {

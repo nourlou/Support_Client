@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:support_client/providers/auth_provider.dart';
 import 'package:support_client/screens/forgot_password_screen.dart';
 import '../core/app_theme.dart';
 import '../core/validators.dart';
@@ -31,17 +33,20 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  Future<void> _submit() async {
+    Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _loading = true);
-    await Future.delayed(const Duration(seconds: 1));
-    if (!mounted) return;
-    setState(() => _loading = false);
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Connexion réussie (simulation)')),
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.login(
+      _emailCtrl.text.trim(),
+      _passCtrl.text,
+      remember: _remember,
     );
+    // En cas de succès, le router redirige tout seul vers /home
+    if (!ok && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(auth.error ?? 'Connexion impossible')),
+      );
+    }
   }
 
   @override

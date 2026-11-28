@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "832625686691",
+    "project_id": "devmob-supportclient-cb66c",
+    "storage_bucket": "devmob-supportclient-cb66c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:832625686691:android:a58e83835d136a34562716",
+        "android_client_info": {
+          "package_name": "com.example.support_client"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCk0mKrVHxsoxbjk2PKmgkCd27QYSzNRSk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

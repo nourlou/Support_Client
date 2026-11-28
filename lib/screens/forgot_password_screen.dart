@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:support_client/core/app_router.dart';
+import 'package:support_client/providers/auth_provider.dart';
 import '../core/app_theme.dart';
 import '../core/validators.dart';
 import '../widgets/auth_background.dart';
@@ -26,18 +30,15 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-
-    setState(() => _loading = true);
-    // TODO: appel API (envoi du lien de réinitialisation)
-    await Future.delayed(const Duration(seconds: 1));
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.sendResetLink(_emailCtrl.text.trim());
     if (!mounted) return;
-    setState(() => _loading = false);
-
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Lien envoyé à ${_emailCtrl.text.trim()} (simulation)'),
+        content: Text(ok ? 'Lien de réinitialisation envoyé !' : (auth.error ?? 'Erreur')),
       ),
     );
+    if (ok) context.go(AppRoutes.login);
   }
 
   @override

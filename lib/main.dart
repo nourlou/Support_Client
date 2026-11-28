@@ -1,21 +1,43 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
-import 'core/app_theme.dart';
-import 'screens/welcome_screen.dart';
+import 'package:provider/provider.dart';
 
-void main() {
-  runApp(const DevmobApp());
+import 'core/app_router.dart';
+import 'core/app_theme.dart';
+import 'firebase_options.dart';
+import 'providers/auth_provider.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
+  );
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => AuthProvider(),
+      child: const DevmobApp(),
+    ),
+  );
 }
 
-class DevmobApp extends StatelessWidget {
+
+class DevmobApp extends StatefulWidget {
   const DevmobApp({super.key});
 
   @override
+  State<DevmobApp> createState() => _DevmobAppState();
+}
+
+class _DevmobAppState extends State<DevmobApp> {
+  late final _router = buildRouter(context.read<AuthProvider>());
+
+  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return MaterialApp.router(
       title: 'DEVMOB SupportClient',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
-      home: const WelcomeScreen(),
+      routerConfig: _router,
     );
   }
 }

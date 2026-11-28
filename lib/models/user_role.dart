@@ -1,2 +1,6 @@
-/// Les deux profils de l'application
-enum UserRole { client, support }
+enum UserRole {
+  client,
+  support;
+
+  String get label => this == UserRole.client ? 'Client' : 'Support';
+}
