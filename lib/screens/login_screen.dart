@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import 'package:support_client/providers/auth_provider.dart';
-import 'package:support_client/screens/forgot_password_screen.dart';
+
+import '../core/app_router.dart';
 import '../core/app_theme.dart';
 import '../core/validators.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/auth_background.dart';
 import '../widgets/auth_logo.dart';
 import '../widgets/custom_text_field.dart';
@@ -24,7 +26,6 @@ class _LoginScreenState extends State<LoginScreen> {
   final _emailCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   bool _remember = true;
-  bool _loading = false;
 
   @override
   void dispose() {
@@ -33,7 +34,7 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-    Future<void> _submit() async {
+  Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     final auth = context.read<AuthProvider>();
     final ok = await auth.login(
@@ -41,7 +42,7 @@ class _LoginScreenState extends State<LoginScreen> {
       _passCtrl.text,
       remember: _remember,
     );
-    // En cas de succès, le router redirige tout seul vers /home
+    // Succès : le router redirige tout seul vers /home (dashboard).
     if (!ok && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(auth.error ?? 'Connexion impossible')),
@@ -51,6 +52,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final loading = context.watch<AuthProvider>().isLoading;
+
     return Scaffold(
       body: AuthBackground(
         child: SingleChildScrollView(
@@ -59,17 +62,19 @@ class _LoginScreenState extends State<LoginScreen> {
             key: _formKey,
             child: Column(
               children: [
-                // Bouton retour (comme dans ForgotPasswordScreen)
+                // Bouton retour
                 Align(
                   alignment: Alignment.centerLeft,
                   child: Material(
                     color: Colors.white,
                     shape: const CircleBorder(),
                     elevation: 2,
-                    shadowColor: AppColors.primary.withOpacity(0.25),
+                    shadowColor: AppColors.primary.withValues(alpha: 0.25),
                     child: InkWell(
                       customBorder: const CircleBorder(),
-                      onTap: () => Navigator.of(context).maybePop(),
+                      onTap: () => context.canPop()
+                          ? context.pop()
+                          : context.go(AppRoutes.welcome),
                       child: const SizedBox(
                         width: 38,
                         height: 38,
@@ -141,13 +146,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         style: TextStyle(fontSize: 12)),
                     const Spacer(),
                     GestureDetector(
-                      onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (_) => const ForgotPasswordScreen(),
-                          ),
-                        );
-                      },
+                      onTap: () => context.push(AppRoutes.forgot),
                       child: const Text(
                         'Mot de passe oublié ?',
                         style: TextStyle(
@@ -163,7 +162,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                 PrimaryButton(
                   label: 'Se connecter',
-                  isLoading: _loading,
+                  isLoading: loading,
                   onPressed: _submit,
                 ),
                 const SizedBox(height: 20),

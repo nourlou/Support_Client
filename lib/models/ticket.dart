@@ -1,0 +1,93 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/material.dart';
+
+enum TicketStatus {
+  nouveau('Nouveau', Color(0xFF5AA7F5), Color(0xFFE3E1F8), Color(0xFF4535C9)),
+  enCours('En cours', Color(0xFFFFB820), Color(0xFFFFE0B2), Color(0xFFC76A00)),
+  resolu('Résolu', Color(0xFF3DDC84), Color(0xFFB9F0C6), Color(0xFF1E7A34)),
+  ferme('Fermé', Color(0xFF9A98B5), Color(0xFFE4E4EE), Color(0xFF6B6B80));
+
+  final String label;
+  final Color color; // cercle de la carte statistique
+  final Color badgeBg;
+  final Color badgeFg;
+  const TicketStatus(this.label, this.color, this.badgeBg, this.badgeFg);
+
+  static TicketStatus parse(String? v) =>
+      values.firstWhere((s) => s.name == v, orElse: () => nouveau);
+}
+
+enum TicketPriority {
+  haute('Haut', Icons.arrow_upward, Color(0xFFE53935)),
+  moyenne('Moyenne', Icons.remove, Color(0xFF4535C9)),
+  basse('Basse', Icons.arrow_downward, Color(0xFF2E9E4F));
+
+  final String label;
+  final IconData icon;
+  final Color color;
+  const TicketPriority(this.label, this.icon, this.color);
+
+  static TicketPriority parse(String? v) =>
+      values.firstWhere((p) => p.name == v, orElse: () => moyenne);
+}
+
+class TicketCategory {
+  static const all = ['Technique', 'Scolarité', 'Accès / Compte', 'Autre'];
+
+  static Color color(String c) => switch (c) {
+        'Technique' => const Color(0xFF4535C9),
+        'Scolarité' => const Color(0xFFF59E0B),
+        'Accès / Compte' => const Color(0xFF22A559),
+        _ => const Color(0xFF9A98B5),
+      };
+
+  static IconData icon(String c) => switch (c) {
+        'Technique' => Icons.laptop_mac,
+        'Scolarité' => Icons.school_outlined,
+        'Accès / Compte' => Icons.settings,
+        _ => Icons.help_outline,
+      };
+}
+
+class Ticket {
+  final String id;
+  final String title;
+  final String description;
+  final String category;
+  final TicketPriority priority;
+  final TicketStatus status;
+  final String authorId;
+  final String authorName;
+  final String? assignedTo;
+  final DateTime createdAt;
+
+  const Ticket({
+    required this.id,
+    required this.title,
+    required this.description,
+    required this.category,
+    required this.priority,
+    required this.status,
+    required this.authorId,
+    required this.authorName,
+    this.assignedTo,
+    required this.createdAt,
+  });
+
+  factory Ticket.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
+    final m = doc.data() ?? {};
+    return Ticket(
+      id: doc.id,
+      title: m['title'] ?? '',
+      description: m['description'] ?? '',
+      category: m['category'] ?? 'Autre',
+      priority: TicketPriority.parse(m['priority']),
+      status: TicketStatus.parse(m['status']),
+      authorId: m['authorId'] ?? '',
+      authorName: m['authorName'] ?? '',
+      assignedTo: m['assignedTo'],
+      // null un instant juste après la création (timestamp serveur en attente)
+      createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+    );
+  }
+}
