@@ -74,6 +74,11 @@ class Ticket {
     required this.createdAt,
   });
 
+ String get reference {
+    final short = id.length >= 4 ? id.substring(0, 4) : id;
+    return '#TK-${short.toUpperCase()}';
+  }
+
   factory Ticket.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final m = doc.data() ?? {};
     return Ticket(

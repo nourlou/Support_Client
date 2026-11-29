@@ -12,6 +12,7 @@ import '../screens/placeholder_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/welcome_screen.dart';
+import '../screens/tickets_list_screen.dart';
 
 class AppRoutes {
   static const splash = '/splash';
@@ -59,23 +60,24 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(path: AppRoutes.register, builder: (_, __) => const RegisterScreen()),
       GoRoute(path: AppRoutes.forgot, builder: (_, __) => const ForgotPasswordScreen()),
-
       // Écrans avec barre de navigation du bas
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(navigationShell: shell),
         branches: [
+          // 1. Accueil
           StatefulShellBranch(routes: [
             GoRoute(path: AppRoutes.home, builder: (_, __) => const _HomeTab()),
           ]),
+
+          // 2. Mes tickets  ← C'EST ICI
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.tickets,
-              builder: (_, __) => const PlaceholderScreen(
-                title: 'Mes tickets',
-                icon: Icons.confirmation_number_outlined,
-              ),
+              builder: (_, __) => const TicketsListScreen(),
             ),
           ]),
+
+          // 3. FAQ
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.faq,
@@ -85,12 +87,13 @@ GoRouter buildRouter(AuthProvider auth) {
               ),
             ),
           ]),
+
+          // 4. Profil
           StatefulShellBranch(routes: [
             GoRoute(path: AppRoutes.profile, builder: (_, __) => const ProfileScreen()),
           ]),
         ],
       ),
-
       // Plein écran, sans barre du bas
       GoRoute(path: AppRoutes.newTicket, builder: (_, __) => const CreateTicketScreen()),
     ],

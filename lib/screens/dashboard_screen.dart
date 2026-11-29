@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
+import 'package:support_client/widgets/ticket_card.dart';
 
 import '../core/app_router.dart';
 import '../core/app_theme.dart';
@@ -8,7 +9,6 @@ import '../models/ticket.dart';
 import '../providers/auth_provider.dart';
 import '../providers/ticket_provider.dart';
 import '../widgets/stat_widget.dart';
-import '../widgets/ticket_card.dart';
 
 /// 05 - Accueil Client (Dashboard)
 class DashboardScreen extends StatelessWidget {
