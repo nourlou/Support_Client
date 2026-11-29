@@ -13,7 +13,7 @@ import '../screens/profile_screen.dart';
 import '../screens/register_screen.dart';
 import '../screens/welcome_screen.dart';
 import '../screens/tickets_list_screen.dart';
-
+import '../screens/ticket_detail_screen.dart';
 class AppRoutes {
   static const splash = '/splash';
   static const welcome = '/';
@@ -27,6 +27,7 @@ class AppRoutes {
   static const newTicket = '/new-ticket';
 
   static const authRoutes = [welcome, login, register, forgot];
+    static String ticketDetail(String id) => '/tickets/$id';
 }
 
 GoRouter buildRouter(AuthProvider auth) {
@@ -70,10 +71,18 @@ GoRouter buildRouter(AuthProvider auth) {
           ]),
 
           // 2. Mes tickets  ← C'EST ICI
-          StatefulShellBranch(routes: [
+                    StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.tickets,
               builder: (_, __) => const TicketsListScreen(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, state) => TicketDetailScreen(
+                    ticketId: state.pathParameters['id']!,
+                  ),
+                ),
+              ],
             ),
           ]),
 

@@ -1,6 +1,10 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 
+// ---------------------------------------------------------------------------
+// Statut
+// ---------------------------------------------------------------------------
+
 enum TicketStatus {
   nouveau('Nouveau', Color(0xFF5AA7F5), Color(0xFFE3E1F8), Color(0xFF4535C9)),
   enCours('En cours', Color(0xFFFFB820), Color(0xFFFFE0B2), Color(0xFFC76A00)),
@@ -17,6 +21,10 @@ enum TicketStatus {
       values.firstWhere((s) => s.name == v, orElse: () => nouveau);
 }
 
+// ---------------------------------------------------------------------------
+// Priorité
+// ---------------------------------------------------------------------------
+
 enum TicketPriority {
   haute('Haut', Icons.arrow_upward, Color(0xFFE53935)),
   moyenne('Moyenne', Icons.remove, Color(0xFF4535C9)),
@@ -30,6 +38,10 @@ enum TicketPriority {
   static TicketPriority parse(String? v) =>
       values.firstWhere((p) => p.name == v, orElse: () => moyenne);
 }
+
+// ---------------------------------------------------------------------------
+// Catégories
+// ---------------------------------------------------------------------------
 
 class TicketCategory {
   static const all = ['Technique', 'Scolarité', 'Accès / Compte', 'Autre'];
@@ -49,6 +61,49 @@ class TicketCategory {
       };
 }
 
+// ---------------------------------------------------------------------------
+// Historique : une étape (création, changement de statut, ...)
+// ---------------------------------------------------------------------------
+
+class HistoryEntry {
+  final String label;
+  final String actorId;
+  final String actorName;
+  final DateTime at;
+
+  const HistoryEntry({
+    required this.label,
+    required this.actorId,
+    required this.actorName,
+    required this.at,
+  });
+
+  factory HistoryEntry.fromMap(Map<String, dynamic> m) => HistoryEntry(
+        label: m['label'] ?? '',
+        actorId: m['actorId'] ?? '',
+        actorName: m['actorName'] ?? '',
+        at: (m['at'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      );
+
+  /// Données à écrire dans Firestore. On utilise Timestamp.now() car un
+  /// FieldValue.serverTimestamp() n'est pas autorisé à l'intérieur d'un tableau.
+  static Map<String, dynamic> newEntry({
+    required String label,
+    required String actorId,
+    required String actorName,
+  }) =>
+      {
+        'label': label,
+        'actorId': actorId,
+        'actorName': actorName,
+        'at': Timestamp.now(),
+      };
+}
+
+// ---------------------------------------------------------------------------
+// Ticket
+// ---------------------------------------------------------------------------
+
 class Ticket {
   final String id;
   final String title;
@@ -60,6 +115,7 @@ class Ticket {
   final String authorName;
   final String? assignedTo;
   final DateTime createdAt;
+  final List<HistoryEntry> history;
 
   const Ticket({
     required this.id,
@@ -72,15 +128,37 @@ class Ticket {
     required this.authorName,
     this.assignedTo,
     required this.createdAt,
+    this.history = const [],
   });
 
- String get reference {
+  /// Référence courte affichée à l'écran, ex: #TK-A9F3
+  String get reference {
     final short = id.length >= 4 ? id.substring(0, 4) : id;
     return '#TK-${short.toUpperCase()}';
   }
 
   factory Ticket.fromDoc(DocumentSnapshot<Map<String, dynamic>> doc) {
     final m = doc.data() ?? {};
+    // null un instant juste après la création (timestamp serveur en attente)
+    final createdAt =
+        (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now();
+
+    final history = ((m['history'] as List?) ?? const [])
+        .whereType<Map>()
+        .map((e) => HistoryEntry.fromMap(Map<String, dynamic>.from(e)))
+        .toList();
+
+    // Anciens tickets sans historique : on reconstruit l'étape de création
+    if (history.isEmpty) {
+      history.add(HistoryEntry(
+        label: 'Ticket créé',
+        actorId: m['authorId'] ?? '',
+        actorName: m['authorName'] ?? '',
+        at: createdAt,
+      ));
+    }
+    history.sort((a, b) => a.at.compareTo(b.at));
+
     return Ticket(
       id: doc.id,
       title: m['title'] ?? '',
@@ -91,8 +169,8 @@ class Ticket {
       authorId: m['authorId'] ?? '',
       authorName: m['authorName'] ?? '',
       assignedTo: m['assignedTo'],
-      // null un instant juste après la création (timestamp serveur en attente)
-      createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
+      createdAt: createdAt,
+      history: history,
     );
   }
 }

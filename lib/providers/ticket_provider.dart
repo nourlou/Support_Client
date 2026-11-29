@@ -26,6 +26,12 @@ class TicketProvider extends ChangeNotifier {
 
   int countOf(TicketStatus s) => _tickets.where((t) => t.status == s).length;
 
+  Ticket? byId(String id) {
+    for (final t in _tickets) {
+      if (t.id == id) return t;
+    }
+    return null;
+  }
   /// Appelée par le ProxyProvider à chaque changement d'utilisateur.
   void bindUser(AppUser? user) {
     final same = user?.id == _user?.id && user?.role == _user?.role;
@@ -89,6 +95,13 @@ class TicketProvider extends ChangeNotifier {
       'authorName': u.name,
       'assignedTo': null,
       'attachmentCount': attachments.length,
+      'history': [
+        HistoryEntry.newEntry(
+          label: 'Ticket créé',
+          actorId: u.id,
+          actorName: u.name,
+        ),
+      ],
       'createdAt': FieldValue.serverTimestamp(),
       'updatedAt': FieldValue.serverTimestamp(),
     });

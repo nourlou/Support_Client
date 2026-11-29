@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:support_client/models/ticket.dart';
 import 'package:support_client/widgets/ticket_card.dart';
-
+import 'package:go_router/go_router.dart';
+import '../core/app_router.dart';
 import '../core/app_theme.dart';
 import '../models/ticket.dart';
 import '../providers/auth_provider.dart';
@@ -166,14 +167,9 @@ class _TicketsListScreenState extends State<TicketsListScreen> {
       padding: const EdgeInsets.only(bottom: 24),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: items.length,
-      itemBuilder: (_, i) => TicketListCard(
+            itemBuilder: (_, i) => TicketListCard(
         ticket: items[i],
-        onTap: () {
-          // TODO (étape suivante) : ouvrir le détail + fil de discussion
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Détail de ${items[i].reference} : bientôt')),
-          );
-        },
+        onTap: () => context.go(AppRoutes.ticketDetail(items[i].id)),
       ),
     );
   }

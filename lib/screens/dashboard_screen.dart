@@ -200,7 +200,10 @@ class DashboardScreen extends StatelessWidget {
               ),
             )
           else
-            ...tp.recent.map((t) => TicketCard(ticket: t)),
+                        ...tp.recent.map((t) => TicketCard(
+                  ticket: t,
+                  onTap: () => context.go(AppRoutes.ticketDetail(t.id)),
+                )),
         ],
       ),
     );
