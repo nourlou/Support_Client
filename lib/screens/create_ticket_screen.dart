@@ -2,7 +2,8 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
+import 'package:flutter/foundation.dart' show compute;
+import '../core/image_utils.dart';
 import '../core/app_router.dart';
 import '../core/app_theme.dart';
 import '../models/attachment_draft.dart';
@@ -44,7 +45,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
   }
 
-  Future<void> _pickFiles() async {
+    Future<void> _pickFiles() async {
     if (_files.length >= _maxFiles) {
       _toast('Maximum $_maxFiles fichiers.');
       return;
@@ -54,7 +55,7 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
         type: FileType.custom,
         allowedExtensions: const ['jpg', 'jpeg', 'png', 'gif', 'webp', 'pdf'],
         allowMultiple: true,
-        withData: true, // charge le contenu du fichier en mémoire
+        withData: true,
       );
       if (result == null) return; // l'utilisateur a annulé
 
@@ -63,16 +64,33 @@ class _CreateTicketScreenState extends State<CreateTicketScreen> {
           _toast('Maximum $_maxFiles fichiers.');
           break;
         }
-        if (f.size > _maxBytes) {
-          _toast('"${f.name}" dépasse 500 Ko.');
-          continue;
-        }
-        final bytes = f.bytes;
+
+        var bytes = f.bytes;
         if (bytes == null) {
           _toast('Impossible de lire "${f.name}".');
           continue;
         }
-        _files.add(AttachmentDraft(name: f.name, bytes: bytes));
+        var name = f.name;
+
+        final ext = name.contains('.') ? name.split('.').last.toLowerCase() : '';
+        final isImage = const ['jpg', 'jpeg', 'png', 'gif', 'webp'].contains(ext);
+
+        if (bytes.length > _maxBytes) {
+          if (!isImage) {
+            _toast('"$name" dépasse 500 Ko (les PDF ne sont pas compressés).');
+            continue;
+          }
+          final compressed = await compute(compressImage, bytes);
+          if (compressed == null) {
+            _toast('Impossible de compresser "$name" sous 500 Ko.');
+            continue;
+          }
+          bytes = compressed;
+          // L'image est maintenant un JPEG : on adapte l'extension
+          name = '${name.substring(0, name.lastIndexOf('.'))}.jpg';
+        }
+
+        _files.add(AttachmentDraft(name: name, bytes: bytes));
       }
       if (mounted) setState(() {});
     } catch (_) {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-
+import '../screens/ticket_chat_screen.dart';
 import '../providers/auth_provider.dart';
 import '../screens/create_ticket_screen.dart';
 import '../screens/dashboard_screen.dart';
@@ -25,9 +25,9 @@ class AppRoutes {
   static const faq = '/faq';
   static const profile = '/profile';
   static const newTicket = '/new-ticket';
-
+  static String ticketChat(String id) => '/chat/$id';
   static const authRoutes = [welcome, login, register, forgot];
-    static String ticketDetail(String id) => '/tickets/$id';
+  static String ticketDetail(String id) => '/tickets/$id';
 }
 
 GoRouter buildRouter(AuthProvider auth) {
@@ -104,7 +104,11 @@ GoRouter buildRouter(AuthProvider auth) {
         ],
       ),
       // Plein écran, sans barre du bas
-      GoRoute(path: AppRoutes.newTicket, builder: (_, __) => const CreateTicketScreen()),
+            GoRoute(
+        path: '/chat/:id',
+        builder: (_, state) =>
+            TicketChatScreen(ticketId: state.pathParameters['id']!),
+      ),
     ],
   );
 }

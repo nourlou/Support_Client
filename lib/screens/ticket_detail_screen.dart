@@ -89,12 +89,8 @@ class TicketDetailScreen extends StatelessWidget {
                   width: double.infinity,   // ← AJOUTER : le bouton prend toute la largeur
                   height: 52,
                   child: ElevatedButton.icon(
-                    onPressed: () {
-                      // TODO (étape suivante) : fil de discussion du ticket
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Discussion : bientôt')),
-                      );
-                    },
+                                        onPressed: () =>
+                        context.push(AppRoutes.ticketChat(ticket.id)),
                     icon: const Icon(Icons.chat_bubble_outline, size: 22),
                     label: const Text(
                       'Envoyer un message',
