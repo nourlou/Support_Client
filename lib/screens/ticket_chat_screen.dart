@@ -60,12 +60,14 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
   Future<void> _sendText(AppUser? user) async {
     final text = _textCtrl.text.trim();
     if (text.isEmpty || user == null) return;
+    final ticket = context.read<TicketProvider>().byId(widget.ticketId);
     _textCtrl.clear();
     try {
       await ChatService.sendText(
         ticketId: widget.ticketId,
         user: user,
         text: text,
+        ticket: ticket,
       );
       _scrollToBottom();
     } catch (_) {
@@ -76,6 +78,7 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
 
   Future<void> _attach(AppUser? user) async {
     if (user == null) return;
+    final ticket = context.read<TicketProvider>().byId(widget.ticketId);
     try {
       final result = await FilePicker.pickFiles(
         type: FileType.custom,
@@ -111,10 +114,11 @@ class _TicketChatScreenState extends State<TicketChatScreen> {
         name = '${name.substring(0, name.lastIndexOf('.'))}.jpg';
       }
 
-      await ChatService.sendFile(
+            await ChatService.sendFile(
         ticketId: widget.ticketId,
         user: user,
         file: AttachmentDraft(name: name, bytes: bytes),
+        ticket: ticket,
       );
       _scrollToBottom();
     } catch (_) {

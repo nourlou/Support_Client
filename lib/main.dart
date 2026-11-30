@@ -7,6 +7,7 @@ import 'core/app_theme.dart';
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
 import 'providers/ticket_provider.dart';
+import 'providers/notification_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -15,11 +16,15 @@ Future<void> main() async {
   );
   runApp(
     MultiProvider(
-      providers: [
+            providers: [
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProxyProvider<AuthProvider, TicketProvider>(
           create: (_) => TicketProvider(),
           update: (_, auth, tickets) => tickets!..bindUser(auth.user),
+        ),
+        ChangeNotifierProxyProvider<AuthProvider, NotificationProvider>(
+          create: (_) => NotificationProvider(),
+          update: (_, auth, notifs) => notifs!..bindUser(auth.user),
         ),
       ],
       child: const DevmobApp(),

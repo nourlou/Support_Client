@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import 'dart:convert';
 import '../models/attachment_draft.dart';
-
+import '../services/notification_service.dart';
 import '../models/ticket.dart';
 import '../models/user.dart';
 
@@ -75,6 +75,40 @@ class TicketProvider extends ChangeNotifier {
     _scheduleNotify();
   }
 
+  /// Réservé au support : change le statut, alimente l'historique et notifie le client.
+  Future<void> updateStatus(Ticket t, TicketStatus status) async {
+    final u = _user;
+    if (u == null || u.role != UserRole.support || t.status == status) return;
+
+    final batch = _db.batch();
+    batch.update(_db.collection('tickets').doc(t.id), {
+      'status': status.name,
+      'updatedAt': FieldValue.serverTimestamp(),
+      'history': FieldValue.arrayUnion([
+        HistoryEntry.newEntry(
+          label: 'Passé en « ${status.label} »',
+          actorId: u.id,
+          actorName: u.name,
+        ),
+      ]),
+    });
+
+    if (t.authorId.isNotEmpty && t.authorId != u.id) {
+      batch.set(
+        NotificationService.newRef(t.authorId),
+        NotificationService.build(
+          type: 'status',
+          title: 'Changement de statut',
+          body: 'Votre ticket ${t.reference} est maintenant « ${status.label} ».',
+          fromId: u.id,
+          ticketId: t.id,
+        ),
+      );
+    }
+    await batch.commit();
+  }
+
+  
   Future<String?> createTicket({
     required String title,
     required String description,

@@ -1,19 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
-import '../screens/ticket_chat_screen.dart';
+
 import '../providers/auth_provider.dart';
 import '../screens/create_ticket_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/forgot_password_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/main_shell.dart';
+import '../screens/notifications_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../screens/profile_screen.dart';
 import '../screens/register_screen.dart';
-import '../screens/welcome_screen.dart';
-import '../screens/tickets_list_screen.dart';
+import '../screens/ticket_chat_screen.dart';
 import '../screens/ticket_detail_screen.dart';
+import '../screens/tickets_list_screen.dart';
+import '../screens/welcome_screen.dart';
+
 class AppRoutes {
   static const splash = '/splash';
   static const welcome = '/';
@@ -25,9 +28,12 @@ class AppRoutes {
   static const faq = '/faq';
   static const profile = '/profile';
   static const newTicket = '/new-ticket';
-  static String ticketChat(String id) => '/chat/$id';
-  static const authRoutes = [welcome, login, register, forgot];
+  static const notifications = '/notifications';
+
   static String ticketDetail(String id) => '/tickets/$id';
+  static String ticketChat(String id) => '/chat/$id';
+
+  static const authRoutes = [welcome, login, register, forgot];
 }
 
 GoRouter buildRouter(AuthProvider auth) {
@@ -61,6 +67,7 @@ GoRouter buildRouter(AuthProvider auth) {
       GoRoute(path: AppRoutes.login, builder: (_, __) => const LoginScreen()),
       GoRoute(path: AppRoutes.register, builder: (_, __) => const RegisterScreen()),
       GoRoute(path: AppRoutes.forgot, builder: (_, __) => const ForgotPasswordScreen()),
+
       // Écrans avec barre de navigation du bas
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => MainShell(navigationShell: shell),
@@ -70,8 +77,8 @@ GoRouter buildRouter(AuthProvider auth) {
             GoRoute(path: AppRoutes.home, builder: (_, __) => const _HomeTab()),
           ]),
 
-          // 2. Mes tickets  ← C'EST ICI
-                    StatefulShellBranch(routes: [
+          // 2. Mes tickets (+ détail)
+          StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.tickets,
               builder: (_, __) => const TicketsListScreen(),
@@ -103,11 +110,20 @@ GoRouter buildRouter(AuthProvider auth) {
           ]),
         ],
       ),
+
       // Plein écran, sans barre du bas
-            GoRoute(
+      GoRoute(
+        path: AppRoutes.newTicket,
+        builder: (_, __) => const CreateTicketScreen(),
+      ),
+      GoRoute(
         path: '/chat/:id',
         builder: (_, state) =>
             TicketChatScreen(ticketId: state.pathParameters['id']!),
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        builder: (_, __) => const NotificationsScreen(),
       ),
     ],
   );

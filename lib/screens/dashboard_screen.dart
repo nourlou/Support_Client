@@ -9,7 +9,7 @@ import '../models/ticket.dart';
 import '../providers/auth_provider.dart';
 import '../providers/ticket_provider.dart';
 import '../widgets/stat_widget.dart';
-
+import '../providers/notification_provider.dart';
 /// 05 - Accueil Client (Dashboard)
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -27,6 +27,7 @@ class DashboardScreen extends StatelessWidget {
     final tp = context.watch<TicketProvider>();
     final name = user?.name.trim() ?? '';
     final firstName = name.isEmpty ? '' : name.split(RegExp(r'\s+')).first;
+    final unread = context.watch<NotificationProvider>().unreadCount;
 
     return SafeArea(
       child: ListView(
@@ -74,9 +75,14 @@ class DashboardScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              IconButton(
-                onPressed: () {}, // TODO: notifications
-                icon: const Icon(Icons.notifications, color: AppColors.primary, size: 28),
+                          IconButton(
+                onPressed: () => context.push(AppRoutes.notifications),
+                icon: Badge(
+                  isLabelVisible: unread > 0,
+                  label: Text(unread > 9 ? '9+' : '$unread'),
+                  child: const Icon(Icons.notifications,
+                      color: AppColors.primary, size: 28),
+                ),
               ),
             ],
           ),
