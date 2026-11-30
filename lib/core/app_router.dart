@@ -16,7 +16,7 @@ import '../screens/ticket_chat_screen.dart';
 import '../screens/ticket_detail_screen.dart';
 import '../screens/tickets_list_screen.dart';
 import '../screens/welcome_screen.dart';
-
+import '../screens/faq_screen.dart';
 class AppRoutes {
   static const splash = '/splash';
   static const welcome = '/';
@@ -94,13 +94,11 @@ GoRouter buildRouter(AuthProvider auth) {
           ]),
 
           // 3. FAQ
+                  // 3. FAQ
           StatefulShellBranch(routes: [
             GoRoute(
               path: AppRoutes.faq,
-              builder: (_, __) => const PlaceholderScreen(
-                title: 'FAQ',
-                icon: Icons.help_outline,
-              ),
+              builder: (_, __) => const FaqScreen(),
             ),
           ]),
 
