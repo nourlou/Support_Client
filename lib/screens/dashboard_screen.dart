@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:support_client/widgets/ticket_card.dart';
-
+import '../providers/settings_provider.dart';
 import '../core/app_router.dart';
 import '../core/app_theme.dart';
 import '../models/ticket.dart';
@@ -28,6 +28,7 @@ class DashboardScreen extends StatelessWidget {
     final name = user?.name.trim() ?? '';
     final firstName = name.isEmpty ? '' : name.split(RegExp(r'\s+')).first;
     final unread = context.watch<NotificationProvider>().unreadCount;
+    final notifOn = context.watch<SettingsProvider>().notificationsEnabled;
 
     return SafeArea(
       child: ListView(
@@ -78,7 +79,7 @@ class DashboardScreen extends StatelessWidget {
                           IconButton(
                 onPressed: () => context.push(AppRoutes.notifications),
                 icon: Badge(
-                  isLabelVisible: unread > 0,
+                    isLabelVisible: notifOn && unread > 0,
                   label: Text(unread > 9 ? '9+' : '$unread'),
                   child: const Icon(Icons.notifications,
                       color: AppColors.primary, size: 28),

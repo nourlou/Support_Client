@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-
+import 'providers/settings_provider.dart';
 import 'core/app_router.dart';
 import 'core/app_theme.dart';
 import 'firebase_options.dart';
@@ -17,6 +17,7 @@ Future<void> main() async {
   runApp(
     MultiProvider(
             providers: [
+        ChangeNotifierProvider(create: (_) => SettingsProvider()),
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         ChangeNotifierProxyProvider<AuthProvider, TicketProvider>(
           create: (_) => TicketProvider(),

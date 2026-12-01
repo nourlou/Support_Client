@@ -119,6 +119,52 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
     }
   }
+    /// Faux pour un compte Google : son mot de passe se gère chez Google.
+  bool get canChangePassword =>
+      _auth.currentUser?.providerData.any((p) => p.providerId == 'password') ??
+      false;
+
+  /// Met à jour le profil. Les champs non fournis (null) restent inchangés.
+  Future<bool> updateProfile({
+    String? name,
+    String? studentId,
+    String? field,
+  }) {
+    return _run(() async {
+      final fb = _auth.currentUser;
+      if (fb == null) return;
+
+      final data = <String, dynamic>{};
+      if (name != null) {
+        data['name'] = name;
+        await fb.updateDisplayName(name);
+      }
+      if (studentId != null) data['studentId'] = studentId;
+      if (field != null) data['field'] = field;
+      if (data.isEmpty) return;
+
+      await _db
+          .collection('users')
+          .doc(fb.uid)
+          .set(data, SetOptions(merge: true));
+      _user = await _loadUser(fb);
+    });
+  }
+
+  /// Ré-authentifie avec l'ancien mot de passe, puis change le mot de passe.
+  Future<bool> changePassword({
+    required String current,
+    required String next,
+  }) {
+    return _run(() async {
+      final fb = _auth.currentUser;
+      final email = fb?.email;
+      if (fb == null || email == null) return;
+      final cred = EmailAuthProvider.credential(email: email, password: current);
+      await fb.reauthenticateWithCredential(cred);
+      await fb.updatePassword(next);
+    });
+  }
 
   String _authMessage(String code) => switch (code) {
         'invalid-credential' ||
@@ -130,6 +176,7 @@ class AuthProvider extends ChangeNotifier {
         'invalid-email' => 'Adresse e-mail invalide.',
         'network-request-failed' => 'Problème de connexion internet.',
         'too-many-requests' => 'Trop de tentatives, réessayez plus tard.',
+        'requires-recent-login' => 'Par sécurité, déconnectez-vous puis reconnectez-vous.',
         _ => 'Une erreur est survenue ($code).',
       };
 
